@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+    <h1>Iniciar Sesión</h1>
+    
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+    
+    <form action="{{ url_for('user.login_post') }}" method="post">
+        <label>Email:</label>
+        <input type="email" name="email" required>
+        <br><br>
+
+        <label>Contraseña:</label>
+        <input type="password" name="password" required>
+        <br><br>
+
+        <button type="submit">Iniciar Sesión</button>
+    </form>
+    
+    <br>
+    <p>¿No tienes cuenta? <a href="{{ url_for('user.registro') }}">Regístrate aquí</a></p>
+    <a href="{{ url_for('index') }}">Volver al inicio</a>
+{% endblock %}

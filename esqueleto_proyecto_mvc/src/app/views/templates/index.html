@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio{% endblock %}
+
+{% block content %}
+    <div style="text-align: right; margin-bottom: 20px;">
+        {% if session.user_id %}
+            <span>Bienvenido, {{ session.user_name }}!</span>
+            <a href="{{ url_for('user.logout') }}">Cerrar Sesión</a>
+        {% else %}
+            <a href="{{ url_for('user.login') }}">Iniciar Sesión</a> |
+            <a href="{{ url_for('user.registro') }}">Registrarse</a>
+        {% endif %}
+    </div>
+
+    <h1>Hola, {{nombre}}</h1>
+    <p>Bienvenido a mi primera página con Flask.</p>
+    
+    <h2>Gestión de Usuarios</h2>
+    <ul>
+        <li><a href="{{ url_for('user.formulario') }}">Registrar nuevo usuario</a></li>
+        <li><a href="{{ url_for('user.index') }}">Ver lista de usuarios</a></li>
+    </ul>
+    
+    <h2>Gestión de Productos</h2>
+    <ul>
+        <li><a href="{{ url_for('product.formulario') }}">Registrar nuevo producto</a></li>
+        <li><a href="{{ url_for('product.index') }}">Ver lista de productos</a></li>
+    </ul>
+{% endblock %}
