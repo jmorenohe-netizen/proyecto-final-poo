@@ -1,5 +1,5 @@
 from app.models.persistencia import PersistenteJSON
-from app.models.estrategia import EstrategiaCalculo, PrecioNormal, Mayordomo
+from app.models.estrategia import EstrategiaCalculo, PrecioNormal, Mayordomo, PrecioInfantil
 from app.models.excepciones import DatosInvalidosError
 
 class DatosReserva:
@@ -8,26 +8,26 @@ class DatosReserva:
         if cantidad_dias <= 0:
             raise DatosInvalidosError("La cantidad de días debe ser mayor a cero")
         self._numero_habitacion = numero_habitacion
-        self._precio_unitario = precio_dia
+        self._precio_dia = precio_dia
         self._cantidad_dias = cantidad_dias
 
     def calcular_subtotal(self):
-        return self._precio_unitario * self._cantidad_dias
+        return self._precio_dia * self._cantidad_dias
 
     def to_dict(self):
-        return {"numero_habitacion": self._numero_habitacion, "precio_unitario": self._precio_unitario, "cantidad_dias": self._cantidad_dias}
+        return {"numero_habitacion": self._numero_habitacion, "precio_unitario": self._precio_dia, "cantidad_dias": self._cantidad_dias}
 
 class Reserva(PersistenteJSON):
     """Clase principal que muestra la agregación, la composición y el patrón strategy"""
-    def __init__ (self, id_transaccion, cliente, estrategia):
-        self._id = id_transaccion
+    def __init__ (self, id_reserva, cliente, estrategia):
+        self._id = id_reserva
         self._cliente = cliente
         self._datos = []
         self._estrategia = estrategia or PrecioNormal()
 
     def agregar_item(self, item_modelo, cantidad_dias):
         """Se crean los datos internamente"""
-        dato = DatosTransaccion(item_modelo.numero, item_modelo.precio, cantidad_dias)
+        dato = DatosReserva(item_modelo.numero, item_modelo.precio, cantidad_dias)
         self._datos.append(dato)
 
     def cambiar_estrategia(self, nueva_estrategia: EstrategiaCalculo):
@@ -47,4 +47,16 @@ class Reserva(PersistenteJSON):
 
     def to_dict(self):
         """Convierte el objeto en un diccionario para guardarlo en JSON"""
-        return {"id": self._id, "cliente_id": self._cliente.id, "estrategia": self._estrategia.obtener_nombre(), "detalles": [d.to_dict() for d in self._datos], "total": self.calcular_total_final()}
+        return {"id": self._id, "cliente_id": self._cliente.id if self._cliente else None, "estrategia": self._estrategia.obtener_nombre(), "datos": [d.to_dict() for d in self._datos], "total": self.calcular_total_final()}
+
+    @classmethod
+    def from_dict(cls, data):
+        mapa_estrategias = {"Tarifa Estándar": PrecioNormal(), "Tarifa Infantil": PrecioInfantil(), "Tarifa con Mayordomo incluido": Mayordomo()}
+        estrategia = mapa_estrategias.get(data.get("estrategia"), PrecioNormal())
+        # Cuando Charlye haga su trabajo poner: cliente = Cliente.load(data["cliente_id"])
+        cliente = None
+        reserva = cls(id_reserva=data["id"], cliente=cliente, estrategia=estrategia)
+        for d in data.get("datos", []):
+            dato = DatosReserva(d["numero_habitacion"], d["precio_unitario"], d["cantidad_dias"])
+            reserva._datos.append(dato)
+        return reserva

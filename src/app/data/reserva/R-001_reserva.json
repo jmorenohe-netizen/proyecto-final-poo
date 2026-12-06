@@ -1,0 +1,13 @@
+{
+    "id": "R-001",
+    "cliente_id": "C-01",
+    "estrategia": "Tarifa con Mayordomo incluido",
+    "datos": [
+        {
+            "numero_habitacion": "101",
+            "precio_unitario": 150000,
+            "cantidad_dias": 2
+        }
+    ],
+    "total": 450000.0
+}
