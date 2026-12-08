@@ -32,4 +32,11 @@ class ConDesayunoBuffet(ServicioHabitacionDecorator):
         return f"{self._habitacion.obtener_tipo()} + Desayuno Buffet"
 
 class ConAccesoSpa(ServicioHabitacionDecorator):
-    pass
+    COSTO_EXTRA = 60000.0
+
+    @property
+    def precio(self):
+        return self._habitacion.precio + self.COSTO_EXTRA
+
+    def obtener_tipo(self):
+        return f"{self._habitacion.obtener_tipo()} + Acceso Spa"

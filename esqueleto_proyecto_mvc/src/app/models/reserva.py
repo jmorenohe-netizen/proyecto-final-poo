@@ -1,6 +1,7 @@
 from app.models.persistencia import PersistenteJSON
 from app.models.estrategia import EstrategiaCalculo, PrecioNormal, Mayordomo, PrecioInfantil
 from app.models.excepciones import DatosInvalidosError
+from app.models.cliente import Cliente
 
 class DatosReserva:
     """Es una composición, debido a que no existiría sin la clase Transacción"""
@@ -53,9 +54,9 @@ class Reserva(PersistenteJSON):
     def from_dict(cls, data):
         mapa_estrategias = {"Tarifa Estándar": PrecioNormal(), "Tarifa Infantil": PrecioInfantil(), "Tarifa con Mayordomo incluido": Mayordomo()}
         estrategia = mapa_estrategias.get(data.get("estrategia"), PrecioNormal())
-        # Cuando Charlye haga su trabajo poner: cliente = Cliente.load(data["cliente_id"])
-        cliente = None
-        reserva = cls(id_reserva=data["id"], cliente=cliente, estrategia=estrategia)
+        cliente_id = data.get("cliente_id")
+        cliente = Cliente.load(cliente_id) if cliente_id else None
+        reserva = cls(data["id"], cliente, estrategia)
         for d in data.get("datos", []):
             dato = DatosReserva(d["numero_habitacion"], d["precio_unitario"], d["cantidad_dias"])
             reserva._datos.append(dato)
