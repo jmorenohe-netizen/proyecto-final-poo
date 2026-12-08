@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card">
+    <h2>Historial de Reservas</h2>
+    <table class="tabla-datos">
+        <thead>
+            <tr>
+                <th>ID Reserva</th>
+                <th>Cliente</th>
+                <th>Estrategia Aplicada</th>
+                <th>Habitaciones / Noches</th>
+                <th>Total Final</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in reservas %}
+            {% set info = r.to_dict() %}
+            <tr>
+                <td><strong>{{ info.id }}</strong></td>
+                <td>{{ info.cliente_id }}</td>
+                <td><span class="badge">{{ info.estrategia }}</span></td>
+                <td>
+                    {% for item in info.datos %}
+                        Hab. {{ item.numero_habitacion }} ({{ item.cantidad_dias }} noches × ${{ "{:,.0f}".format(item.precio_unitario) }})<br>
+                    {% endfor %}
+                </td>
+                <td class="precio-total">${{ "{:,.0f}".format(info.total) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align:center;">Aún no hay reservas registradas.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
