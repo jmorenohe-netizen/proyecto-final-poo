@@ -3,9 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{% endblock %}</title>
+    <title>{% block title %}Hotel Return - Sistema de Reservas{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body>
-    {% block content %}{% endblock %}
+    <nav class="navbar">
+        <div class="nav-brand"> Hotel Grand POO</div>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('hotel.index') }}">Panel Principal y Reservas</a></li>
+            <li><a href="{{ url_for('hotel.ver_reservas') }}">Ver Reservas Activas</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>  
 </body>
 </html>
