@@ -11,9 +11,8 @@ hotel_bp = Blueprint('hotel', __name__)
 @hotel_bp.route('/')
 def index():
     """Página principal con el listado de habitaciones y formulario de reserva."""
-    # Nota: verifica en persistencia.py si el método es load_all() o get_all()
-    habitaciones = HabitacionBase.load_all() if hasattr(HabitacionBase, 'load_all') else []
-    clientes = Cliente.load_all() if hasattr(Cliente, 'load_all') else []
+    habitaciones = HabitacionBase.load_all() if hasattr(HabitacionBase, 'get_all') else []
+    clientes = Cliente.get_all() if hasattr(Cliente, 'get_all') else []
     return render_template('index.html', habitaciones=habitaciones, clientes=clientes)
 
 @hotel_bp.route('/habitaciones/crear', methods=['POST'])
@@ -83,5 +82,5 @@ def crear_reserva():
 @hotel_bp.route('/reservas')
 def ver_reservas():
     """Muestra el historial de reservas guardadas en JSON."""
-    reservas = Reserva.load_all() if hasattr(Reserva, 'load_all') else []
+    reservas = Reserva.get_all() if hasattr(Reserva, 'get_all') else []
     return render_template('reservas.html', reservas=reservas)
