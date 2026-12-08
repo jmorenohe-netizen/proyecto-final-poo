@@ -1,30 +1,79 @@
 {% extends "base.html" %}
 
-{% block title %}Inicio{% endblock %}
-
 {% block content %}
-    <div style="text-align: right; margin-bottom: 20px;">
-        {% if session.user_id %}
-            <span>Bienvenido, {{ session.user_name }}!</span>
-            <a href="{{ url_for('user.logout') }}">Cerrar Sesión</a>
-        {% else %}
-            <a href="{{ url_for('user.login') }}">Iniciar Sesión</a> |
-            <a href="{{ url_for('user.registro') }}">Registrarse</a>
-        {% endif %}
-    </div>
+<div class="grid-layout">
+    <!-- SECCIÓN 1: FORMULARIO DE RESERVA (Facade + Decorator + Strategy) -->
+    <section class="card">
+        <h2>Nueva Reserva</h2>
+        <form action="{{ url_for('hotel.crear_reserva') }}" method="POST" class="form-group">
+            <label>Cliente registrado:</label>
+            <select name="id_cliente" required>
+                <option value="">-- Selecciona un huésped --</option>
+                {% for c in clientes %}
+                    <option value="{{ c.id }}">{{ c.nombre }} (Doc: {{ c.documento }})</option>
+                {% endfor %}
+            </select>
 
-    <h1>Hola, {{nombre}}</h1>
-    <p>Bienvenido a mi primera página con Flask.</p>
-    
-    <h2>Gestión de Usuarios</h2>
-    <ul>
-        <li><a href="{{ url_for('user.formulario') }}">Registrar nuevo usuario</a></li>
-        <li><a href="{{ url_for('user.index') }}">Ver lista de usuarios</a></li>
-    </ul>
-    
-    <h2>Gestión de Productos</h2>
-    <ul>
-        <li><a href="{{ url_for('product.formulario') }}">Registrar nuevo producto</a></li>
-        <li><a href="{{ url_for('product.index') }}">Ver lista de productos</a></li>
-    </ul>
+            <label>Habitación disponible:</label>
+            <select name="numero_habitacion" required>
+                <option value="">-- Selecciona habitación --</option>
+                {% for h in habitaciones %}
+                    <option value="{{ h.numero }}">
+                        Hab. {{ h.numero }} - {{ h.obtener_tipo() }} (${{ "{:,.0f}".format(h.precio) }}/noche - Cap: {{ h.capacidad }})
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Cantidad de noches:</label>
+            <input type="number" name="dias" min="1" value="1" required>
+
+            <label>Estrategia de Tarifa (Patrón Strategy):</label>
+            <select name="tipo_tarifa">
+                <option value="normal">Tarifa Estándar (Sin recargo ni descuento)</option>
+                <option value="infantil">Tarifa Infantil (15% de descuento)</option>
+                <option value="mayordomo">Servicio de Mayordomo (+50% recargo)</option>
+            </select>
+
+            <fieldset class="checkbox-group">
+                <legend>Servicios Adicionales (Patrón Decorator):</legend>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="incluir_desayuno"> Desayuno Buffet (+$35,000 / noche)
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="incluir_spa"> Acceso a Spa (+$60,000 / noche)
+                </label>
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary">Confirmar Reserva</button>
+        </form>
+    </section>
+
+    <!-- SECCIÓN 2: REGISTRO RÁPIDO DE CLIENTES Y HABITACIONES -->
+    <div class="side-column">
+        <section class="card">
+            <h2>Registrar Cliente</h2>
+            <form action="{{ url_for('hotel.crear_cliente') }}" method="POST" class="form-group">
+                <input type="text" name="nombre" placeholder="Nombre completo" required>
+                <input type="text" name="documento" placeholder="Número de documento" required>
+                <input type="email" name="email" placeholder="Correo electrónico" required>
+                <button type="submit" class="btn btn-secondary">Guardar Cliente</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Crear Habitación (Factory)</h2>
+            <form action="{{ url_for('hotel.crear_habitacion') }}" method="POST" class="form-group">
+                <select name="tipo" required>
+                    <option value="estandar">Estándar ($150,000 defecto)</option>
+                    <option value="familiar">Familiar ($280,000 defecto)</option>
+                    <option value="suite">Suite ($350,000 defecto)</option>
+                </select>
+                <input type="text" name="numero" placeholder="Número (ej. 101)" required>
+                <input type="number" name="precio" placeholder="Precio personalizado (opcional)">
+                <input type="number" name="capacidad" placeholder="Capacidad personas (opcional)">
+                <button type="submit" class="btn btn-secondary">Crear Habitación</button>
+            </form>
+        </section>
+    </div>
+</div>
 {% endblock %}
