@@ -10,7 +10,7 @@
             <select name="id_cliente" required>
                 <option value="">-- Selecciona un huésped --</option>
                 {% for c in clientes %}
-                    <option value="{{ c.id }}">{{ c.nombre }} (Doc: {{ c.documento }})</option>
+                   <option value="{{ c.id }}">{{ c }}</option>
                 {% endfor %}
             </select>
 
