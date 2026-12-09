@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Hotel Return - Sistema de Reservas{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
 </head>
 <body>
     <nav class="navbar">
-        <div class="nav-brand"> Hotel Grand POO</div>
+        <div class="nav-brand"> Hotel Return</div>
         <ul class="nav-links">
             <li><a href="{{ url_for('hotel.index') }}">Panel Principal y Reservas</a></li>
             <li><a href="{{ url_for('hotel.ver_reservas') }}">Ver Reservas Activas</a></li>
