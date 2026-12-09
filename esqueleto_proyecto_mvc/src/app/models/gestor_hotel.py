@@ -20,7 +20,7 @@ class GestorHotel:
         return hab
 
     @staticmethod
-    def crear_reserva(id_reserva, id_cliente, numero_habitacion, dias, tipo_tarifa = "normal", incluir_desayuno = False, incluir_spa = False):
+    def crear_reserva(id_reserva, id_cliente, numero_habitacion, fecha_entrada, fecha_salida, tipo_tarifa = "normal", incluir_desayuno = False, incluir_spa = False):
         cliente = Cliente.load(id_cliente)
         habitacion = HabitacionBase.load(numero_habitacion)
 
@@ -36,7 +36,8 @@ class GestorHotel:
         if not estrategia:
             raise DatosInvalidosError (f"Tarifa no valida: {tipo_tarifa}")
 
-        reserva = Reserva(id_reserva, cliente, estrategia)
+        reserva = Reserva(id_reserva, cliente, estrategia, fecha_entrada, fecha_salida)
+        dias = reserva.calcular_dias_estadia()
         reserva.agregar_item(habitacion, dias)
         reserva.save()
         return reserva
