@@ -1,77 +1,88 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="grid-layout">
-    <!-- SECCIÓN 1: FORMULARIO DE RESERVA (Facade + Decorator + Strategy) -->
+<div class="dashboard-grid">
+    <!-- TARJETA 1: NUEVA RESERVA (Facade + Decorator + Strategy) -->
     <section class="card">
         <h2>Nueva Reserva</h2>
-        <form action="{{ url_for('hotel.crear_reserva') }}" method="POST" class="form-group">
-            <label>Cliente registrado:</label>
-            <select name="id_cliente" required>
-                <option value="">-- Selecciona un huésped --</option>
-                {% for c in clientes %}
-                   <option value="{{ c.id }}">{{ c }}</option>
-                {% endfor %}
-            </select>
+        <form action="{{ url_for('hotel.crear_reserva') }}" method="POST" class="form-stack">
+            <label>Cliente registrado:
+                <select name="id_cliente" required>
+                    <option value="">-- Selecciona un huésped --</option>
+                    {% for c in clientes %}
+                        <option value="{{ c.id }}">{{ c.nombre }} (Doc: {{ c._documento }})</option>
+                    {% endfor %}
+                </select>
+            </label>
 
-            <label>Habitación disponible:</label>
-            <select name="numero_habitacion" required>
-                <option value="">-- Selecciona habitación --</option>
-                {% for h in habitaciones %}
-                    <option value="{{ h.numero }}">
-                        Hab. {{ h.numero }} - {{ h.obtener_tipo() }} (${{ "{:,.0f}".format(h.precio) }}/noche - Cap: {{ h.capacidad }})
-                    </option>
-                {% endfor %}
-            </select>
+            <label>Habitación disponible:
+                <select name="numero_habitacion" required>
+                    <option value="">-- Selecciona habitación --</option>
+                    {% for h in habitaciones %}
+                        <option value="{{ h.numero }}">
+                            Hab. {{ h.numero }} - {{ h.tipo }} (${{ "{:,.0f}".format(h.calcular_costo_noche()) }}/noche)
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
 
-            <label>Cantidad de noches:</label>
-            <input type="number" name="dias" min="1" value="1" required>
+            <label>Fecha de entrada:
+                <input type="date" name="fecha_entrada" required>
+            </label>
 
-            <label>Estrategia de Tarifa (Patrón Strategy):</label>
-            <select name="tipo_tarifa">
-                <option value="normal">Tarifa Estándar (Sin recargo ni descuento)</option>
-                <option value="infantil">Tarifa Infantil (15% de descuento)</option>
-                <option value="mayordomo">Servicio de Mayordomo (+50% recargo)</option>
-            </select>
+            <label>Fecha de salida:
+                <input type="date" name="fecha_salida" required>
+            </label>
+
+            <label>Estrategia de Tarifa (Patrón Strategy):
+                <select name="tipo_tarifa">
+                    <option value="normal">Tarifa Normal (Estándar)</option>
+                    <option value="infantil">Tarifa Infantil</option>
+                    <option value="mayordomo">Tarifa con Mayordomo</option>
+                </select>
+            </label>
 
             <fieldset class="checkbox-group">
                 <legend>Servicios Adicionales (Patrón Decorator):</legend>
-                <label class="checkbox-item">
-                    <input type="checkbox" name="incluir_desayuno"> Desayuno Buffet (+$35,000 / noche)
+                <label class="checkbox-label">
+                    <input type="checkbox" name="incluir_desayuno" value="1">
+                    Desayuno Buffet (+$35,000 / noche)
                 </label>
-                <label class="checkbox-item">
-                    <input type="checkbox" name="incluir_spa"> Acceso a Spa (+$60,000 / noche)
+                <label class="checkbox-label">
+                    <input type="checkbox" name="incluir_spa" value="1">
+                    Acceso a Spa (+$60,000 / noche)
                 </label>
             </fieldset>
 
-            <button type="submit" class="btn btn-primary">Confirmar Reserva</button>
+            <button type="submit" class="btn-primary">Confirmar Reserva</button>
         </form>
     </section>
 
-    <!-- SECCIÓN 2: REGISTRO RÁPIDO DE CLIENTES Y HABITACIONES -->
     <div class="side-column">
+        <!-- TARJETA 2: REGISTRAR CLIENTE -->
         <section class="card">
             <h2>Registrar Cliente</h2>
-            <form action="{{ url_for('hotel.crear_cliente') }}" method="POST" class="form-group">
+            <form action="{{ url_for('hotel.crear_cliente') }}" method="POST" class="form-stack">
                 <input type="text" name="nombre" placeholder="Nombre completo" required>
                 <input type="text" name="documento" placeholder="Número de documento" required>
                 <input type="email" name="email" placeholder="Correo electrónico" required>
-                <button type="submit" class="btn btn-secondary">Guardar Cliente</button>
+                <button type="submit" class="btn-secondary">Guardar Cliente</button>
             </form>
         </section>
 
+        <!-- TARJETA 3: CREAR HABITACIÓN (Factory) -->
         <section class="card">
             <h2>Crear Habitación (Factory)</h2>
-            <form action="{{ url_for('hotel.crear_habitacion') }}" method="POST" class="form-group">
+            <form action="{{ url_for('hotel.crear_habitacion') }}" method="POST" class="form-stack">
                 <select name="tipo" required>
                     <option value="estandar">Estándar ($150,000 defecto)</option>
-                    <option value="familiar">Familiar ($280,000 defecto)</option>
-                    <option value="suite">Suite ($350,000 defecto)</option>
+                    <option value="doble">Doble ($250,000 defecto)</option>
+                    <option value="suite">Suite ($450,000 defecto)</option>
                 </select>
                 <input type="text" name="numero" placeholder="Número (ej. 101)" required>
-                <input type="number" name="precio" placeholder="Precio personalizado (opcional)">
-                <input type="number" name="capacidad" placeholder="Capacidad personas (opcional)">
-                <button type="submit" class="btn btn-secondary">Crear Habitación</button>
+                <input type="number" name="precio" placeholder="Precio personalizado (opcional)" min="1" step="1000">
+                <input type="number" name="capacidad" placeholder="Capacidad personas (opcional)" min="1" max="10">
+                <button type="submit" class="btn-secondary">Crear Habitación</button>
             </form>
         </section>
     </div>
