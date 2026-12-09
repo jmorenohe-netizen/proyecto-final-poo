@@ -3,36 +3,39 @@
 {% block content %}
 <section class="card">
     <h2>Historial de Reservas</h2>
-    <table class="tabla-datos">
-        <thead>
-            <tr>
-                <th>ID Reserva</th>
-                <th>Cliente</th>
-                <th>Estrategia Aplicada</th>
-                <th>Habitaciones / Noches</th>
-                <th>Total Final</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for r in reservas %}
-            {% set info = r.to_dict() %}
-            <tr>
-                <td><strong>{{ info.id }}</strong></td>
-                <td>{{ info.cliente_id }}</td>
-                <td><span class="badge">{{ info.estrategia }}</span></td>
-                <td>
-                    {% for item in info.datos %}
-                        Hab. {{ item.numero_habitacion }} ({{ item.cantidad_dias }} noches × ${{ "{:,.0f}".format(item.precio_unitario) }})<br>
+    {% if reservas %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Reserva</th>
+                        <th>Cliente</th>
+                        <th>Fechas (Entrada / Salida)</th>
+                        <th>Estrategia Aplicada</th>
+                        <th>Habitaciones / Noches</th>
+                        <th>Total Final</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reservas %}
+                    <tr>
+                        <td><strong>{{ r.id }}</strong></td>
+                        <td>{{ r.cliente_id }}</td>
+                        <td>{{ r.fecha_entrada }} → {{ r.fecha_salida }}</td>
+                        <td><span class="badge">{{ r.estrategia.nombre }}</span></td>
+                        <td>
+                            {% for item in r.items %}
+                                Hab. {{ item.habitacion.numero }} ({{ item.dias }} noches × ${{ "{:,.0f}".format(item.habitacion.calcular_costo_noche()) }})<br>
+                            {% endfor %}
+                        </td>
+                        <td class="price-highlight">${{ "{:,.0f}".format(r.calcular_total_final()) }}</td>
+                    </tr>
                     {% endfor %}
-                </td>
-                <td class="precio-total">${{ "{:,.0f}".format(info.total) }}</td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="5" style="text-align:center;">Aún no hay reservas registradas.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-msg">Aún no hay reservas registradas en el sistema.</p>
+    {% endif %}
 </section>
 {% endblock %}
