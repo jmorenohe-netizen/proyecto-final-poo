@@ -17,7 +17,6 @@ def _cargar_todos(clase_modelo):
         if hasattr(clase_modelo, metodo):
             return getattr(clase_modelo, metodo)()
 
-    # Respaldo directo leyendo el JSON de la carpeta data/ si persistencia solo tiene load(id)
     coleccion = clase_modelo.nombre_coleccion()
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     ruta_json = os.path.join(base_dir, 'data', f'{coleccion}.json')
@@ -75,12 +74,13 @@ def crear_cliente():
 
 @hotel_bp.route('/reservas/crear', methods=['POST'])
 def crear_reserva():
-    """Crea una reserva aplicando los patrones Facade, Decorator y Strategy."""
+    """Crea una reserva con fechas de entrada/salida aplicando Facade, Decorator y Strategy."""
     try:
         id_reserva = f"RES-{str(uuid.uuid4())[:5].upper()}"
         id_cliente = request.form.get('id_cliente')
         numero_habitacion = request.form.get('numero_habitacion')
-        dias = int(request.form.get('dias', 1))
+        fecha_entrada = request.form.get('fecha_entrada')
+        fecha_salida = request.form.get('fecha_salida')
         tipo_tarifa = request.form.get('tipo_tarifa', 'normal')
 
         incluir_desayuno = bool(request.form.get('incluir_desayuno'))
@@ -90,7 +90,8 @@ def crear_reserva():
             id_reserva=id_reserva,
             id_cliente=id_cliente,
             numero_habitacion=numero_habitacion,
-            dias=dias,
+            fecha_entrada=fecha_entrada,
+            fecha_salida=fecha_salida,
             tipo_tarifa=tipo_tarifa,
             incluir_desayuno=incluir_desayuno,
             incluir_spa=incluir_spa
