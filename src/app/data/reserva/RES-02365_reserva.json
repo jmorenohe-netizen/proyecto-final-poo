@@ -1,13 +1,1 @@
-{
-    "id": "RES-02365",
-    "cliente_id": "801ef9",
-    "estrategia": "Tarifa con Mayordomo incluido",
-    "datos": [
-        {
-            "numero_habitacion": "101",
-            "precio_unitario": 245000.0,
-            "cantidad_dias": 3
-        }
-    ],
-    "total": 1102500.0
-}
+{}
