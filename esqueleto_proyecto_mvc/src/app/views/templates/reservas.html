@@ -19,13 +19,13 @@
                 <tbody>
                     {% for r in reservas %}
                     <tr>
-                        <td><strong>{{ r.id }}</strong></td>
-                        <td>{{ r.cliente_id }}</td>
+                        <td><strong>{{ r.obtener_id() }}</strong></td>
+                        <td>{{ r._cliente.nombre if r._cliente else 'N/A' }}</td>
                         <td>{{ r.fecha_entrada }} → {{ r.fecha_salida }}</td>
-                        <td><span class="badge">{{ r.estrategia.nombre }}</span></td>
+                        <td><span class="badge">{{ r._estrategia.obtener_nombre() }}</span></td>
                         <td>
-                            {% for item in r.items %}
-                                Hab. {{ item.habitacion.numero }} ({{ item.dias }} noches × ${{ "{:,.0f}".format(item.habitacion.calcular_costo_noche()) }})<br>
+                            {% for d in r._datos %}
+                                Hab. {{ d._numero_habitacion }} ({{ d._cantidad_dias }} noches × ${{ "{:,.0f}".format(d._precio_dia) }})<br>
                             {% endfor %}
                         </td>
                         <td class="price-highlight">${{ "{:,.0f}".format(r.calcular_total_final()) }}</td>
