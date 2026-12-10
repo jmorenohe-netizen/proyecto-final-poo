@@ -12,20 +12,20 @@ hotel_bp = Blueprint('hotel', __name__)
 
 
 def _cargar_todos(clase_modelo):
-    """Obtiene todos los registros guardados desde persistencia o directamente desde el JSON."""
-    for metodo in ('load_all', 'get_all', 'cargar_todos', 'listar', 'all'):
-        if hasattr(clase_modelo, metodo):
-            return getattr(clase_modelo, metodo)()
+    """Obtiene todos los registros guardados desde persistencia o desde data/<coleccion>/."""
+    if hasattr(clase_modelo, 'get_all'):
+        return clase_modelo.get_all()
 
     coleccion = clase_modelo.nombre_coleccion()
-    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    ruta_json = os.path.join(base_dir, 'data', f'{coleccion}.json')
+    ruta_dir = os.path.join('src', 'app', 'data', coleccion)
 
-    if os.path.exists(ruta_json):
-        with open(ruta_json, 'r', encoding='utf-8') as f:
-            datos = json.load(f)
-            items = datos.values() if isinstance(datos, dict) else datos
-            return [clase_modelo.from_dict(item) for item in items]
+    if os.path.isdir(ruta_dir):
+        resultados = []
+        for archivo in os.listdir(ruta_dir):
+            if archivo.endswith('.json'):
+                with open(os.path.join(ruta_dir, archivo), 'r', encoding='utf-8') as f:
+                    resultados.append(clase_modelo.from_dict(json.load(f)))
+        return resultados
     return []
 
 
